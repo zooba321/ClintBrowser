@@ -4,6 +4,20 @@ All notable changes to Clint Browser are documented here.
 
 ---
 
+# v1.3.0-zhTW.1
+
+Fork 版本，以官方 v1.3.0 為基底新增繁體中文與 M3 Expressive 動效。
+
+---
+
+## What's New
+
+- 新增繁體中文（zh-TW）介面：系統為繁體中文時自動選用，也可在語言設定手動切換。
+- Material 元件啟用 M3 Expressive 動效：選單、滑桿、開關、底部面板等原生元件改用彈簧動效。
+- Fork 版本號改用 `v1.3.0-zhTW.1` 標示（versionCode 52），與官方版本分開。
+
+---
+
 # v1.3.0
 
 Clint can now find every file on a web page for you. The new Grabber lets you scan a page, pick what you want, and download it all at once. Downloads are also faster and steadier.

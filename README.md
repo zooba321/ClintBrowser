@@ -33,6 +33,18 @@ Built and maintained by **[@jhaiian](https://github.com/jhaiian)** — a solo de
 
 ---
 
+## Fork 說明（zooba321）
+
+本 fork 以官方 v1.3.0 為基底，僅追加以下變更，其他功能與官方相同：
+
+- **繁體中文介面**：新增 zh-TW 資源，系統語言為繁體中文（TW/HK/MO 或 Hant）時自動使用，也可在語言設定手動選擇「繁體中文」。
+- **M3 Expressive 動效**：MaterialTheme 啟用 expressive motion scheme，原生 Material 元件改用彈簧動效；手寫元件維持原樣。
+- **版本號**：以官方版號加後綴標示（如 `v1.3.0-zhTW.1`），與官方版本分開。
+
+CI release (same `release.yml` flow as upstream, tag triggered): the fork holds our own debug keystore in Actions secrets (`BASE_64_SIGNING_KEY` / `LOCAL_PROPERTIES`, same names as upstream), so CI-built APKs carry the same signature as local debug builds and install over them. Releases are created as drafts and published manually. The author's key is not present here, so these builds cannot update official installs (and vice versa).
+
+---
+
 ## Screenshots
 
 <div align="center">
