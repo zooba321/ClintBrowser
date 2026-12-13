@@ -2,6 +2,7 @@ package com.jhaiian.clint.ui.theme
 
 import android.content.Context
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -120,6 +121,6 @@ fun ClintComposeTheme(theme: String = rememberAppTheme(), content: @Composable (
 
     val systemBars = (context as? ClintActivity)?.systemBars ?: remember(context) { SystemBars.read(context) }
     CompositionLocalProvider(LocalClintColors provides clintColors, LocalSystemBars provides systemBars) {
-        MaterialTheme(colorScheme = colorScheme, content = content)
+        MaterialTheme(colorScheme = colorScheme, motionScheme = MotionScheme.expressive(), content = content)
     }
 }
