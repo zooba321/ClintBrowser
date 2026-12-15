@@ -4,6 +4,20 @@ All notable changes to Clint Browser are documented here.
 
 ---
 
+# v1.3.0-zhTW.2
+
+Fork 版本，在 zhTW.1 基礎上新增分頁匯入匯出，並將繁體中文用詞全面改為台灣用法。
+
+---
+
+## What's New
+
+- 新增分頁匯入匯出（設定 → 其他雜項 → 分頁（fork from zooba321））：匯出把目前開啟的分頁網址存成文字檔；匯入從文字檔或書籤 HTML 讀取網址，在背景開啟分頁，超過一筆會自動建成一個分頁群組。
+- 繁體中文用詞全面對齊台灣官方譯法：標籤頁改為分頁、自定義改為自訂、profile 統一譯為設定檔，並修正多條漏譯與錯字。
+- Fork 版本號改用 `v1.3.0-zhTW.2` 標示（versionCode 53），與官方版本分開。
+
+---
+
 # v1.3.0-zhTW.1
 
 Fork 版本，以官方 v1.3.0 為基底新增繁體中文與 M3 Expressive 動效。
