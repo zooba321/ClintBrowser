@@ -65,6 +65,30 @@ private fun RestartEngineConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> U
     }
 }
 
+/**
+ * Fork：分頁連結匯入／匯出結果對話框（官方原畫面只有重新設定與重啟引擎的確認框）。
+ */
+@Composable
+private fun TabLinksMessageDialog(message: String, onDismiss: () -> Unit) {
+    val colors = LocalClintColors.current
+    ClintDialog(
+        title = stringResource(R.string.misc_tabs_import_title),
+        onDismiss = onDismiss,
+        footer = {
+            ClintDialogFooter {
+                ClintDialogButton(stringResource(R.string.action_ok), onClick = onDismiss)
+            }
+        }
+    ) {
+        Text(
+            text = message,
+            color = colors.onSurface,
+            fontSize = 14.sp,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+        )
+    }
+}
+
 @Composable
 fun MiscScreen(
     state: MiscUiState,
@@ -73,7 +97,9 @@ fun MiscScreen(
     onRestartEngineClick: () -> Unit,
     onRestartEngineConfirm: () -> Unit,
     onRerunSetupClick: () -> Unit,
-    onRerunSetupConfirm: () -> Unit
+    onRerunSetupConfirm: () -> Unit,
+    onExportTabsClick: () -> Unit,
+    onImportTabsClick: () -> Unit
 ) {
     SettingsScreenScaffold(
         overlay = {
@@ -88,6 +114,9 @@ fun MiscScreen(
                     onConfirm = onRestartEngineConfirm,
                     onDismiss = { state.restartEngineConfirmDialogOpen = false }
                 )
+            }
+            state.tabLinksMessage?.let { message ->
+                TabLinksMessageDialog(message) { state.tabLinksMessage = null }
             }
         }
     ) {
@@ -110,6 +139,11 @@ fun MiscScreen(
 
         SettingsGroup(MiscSettings.SETUP) {
             SettingsRow(MiscSettings.RERUN_SETUP, onClick = onRerunSetupClick)
+        }
+
+        SettingsGroup(MiscSettings.TABS) {
+            SettingsRow(MiscSettings.EXPORT_TABS, onClick = onExportTabsClick)
+            SettingsRow(MiscSettings.IMPORT_TABS, onClick = onImportTabsClick)
         }
     }
 }

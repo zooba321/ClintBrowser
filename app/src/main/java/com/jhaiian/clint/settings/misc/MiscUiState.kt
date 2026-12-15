@@ -12,4 +12,5 @@ class MiscUiState(
     var networkAutoRecovery by mutableStateOf(initialNetworkAutoRecovery)
     var rerunSetupConfirmDialogOpen by mutableStateOf(false)
     var restartEngineConfirmDialogOpen by mutableStateOf(false)
+    var tabLinksMessage by mutableStateOf<String?>(null)
 }

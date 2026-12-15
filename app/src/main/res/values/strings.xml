@@ -1879,6 +1879,16 @@
     <string name="misc_section_app">APP</string>
     <string name="misc_section_setup">SETUP</string>
     <string name="misc_section_network">NETWORK</string>
+    <string name="misc_section_tabs">TABS (fork from zooba321)</string>
+    <string name="misc_tabs_export_title">Export tab URLs</string>
+    <string name="misc_tabs_export_summary">Save the currently open tab URLs to a text file, one per line</string>
+    <string name="misc_tabs_import_title">Import tab URLs</string>
+    <string name="misc_tabs_import_summary">Open URLs from a text file in background tabs. Also accepts bookmarks HTML</string>
+    <string name="misc_tabs_import_done">Opened %1$d tabs in the background</string>
+    <string name="misc_tabs_import_none">No URLs found in the selected file</string>
+    <string name="misc_tabs_import_failed">Could not import tabs</string>
+    <string name="misc_tabs_export_done">Tab URLs exported</string>
+    <string name="misc_tabs_export_failed">Could not export tabs</string>
     <string name="network_auto_recovery_title">Recover after network changes</string>
     <string name="network_auto_recovery_summary">Reconnect pages and quietly restart the browser engine after a VPN or network switch</string>
     <string name="network_restart_engine_title">Restart browser engine</string>

@@ -42,7 +42,13 @@ import androidx.core.graphics.ColorUtils
 import com.jhaiian.clint.R
 import com.jhaiian.clint.BuildConfig
 import com.jhaiian.clint.downloads.ClintDownloadManager
+import com.jhaiian.clint.browser.delegates.openNewTabInBackground
+import com.jhaiian.clint.browser.delegates.onTabGroupsChanged
+import com.jhaiian.clint.browser.delegates.saveTabs
+import com.jhaiian.clint.browser.delegates.updateTabCount
+import com.jhaiian.clint.tabs.TabGroupColor
 import com.jhaiian.clint.tabs.TabManager
+import com.jhaiian.clint.tabs.suggestGroupName
 import com.jhaiian.clint.ui.ClintSnackbarHost
 import com.jhaiian.clint.ui.ConfirmDialogHostActivity
 import com.jhaiian.clint.ui.OverlayHostActivity
@@ -121,6 +127,7 @@ open class MainActivity : ClintActivity(), OverlayHostActivity, SnackbarHostActi
         const val ACTION_VOICE_SEARCH = "com.jhaiian.clint.action.VOICE_SEARCH"
         const val EXTRA_ENGINE_RESTART = "extra_engine_restart"
         const val EXTRA_ENGINE_RESTART_REQUEST = "extra_engine_restart_request"
+        const val EXTRA_IMPORT_TAB_URLS = "extra_import_tab_urls"
     }
 
     internal open val webAppShortcutId: String? get() = null
@@ -418,6 +425,10 @@ open class MainActivity : ClintActivity(), OverlayHostActivity, SnackbarHostActi
             setIntent(Intent())
             return
         }
+        if (consumeImportTabsIntent(intent)) {
+            setIntent(Intent())
+            return
+        }
         syncFramelessShortcuts()
         val refreshLinkTarget = RefreshLinkTarget.from(intent)
         val shortcutId = intent.getStringExtra(EXTRA_SHORTCUT_ID)
@@ -449,6 +460,30 @@ open class MainActivity : ClintActivity(), OverlayHostActivity, SnackbarHostActi
         } else if (searchAction != null) {
             runSearchAction(searchAction)
         }
+    }
+
+    /**
+     * Fork：設定裡匯入的分頁網址，在背景依序開成分頁（不切換焦點、留在原本的分頁）。
+     * 匯入時若超過 1 筆，順手建成一個新分頁群組，方便收拾。
+     */
+    private fun consumeImportTabsIntent(source: Intent?): Boolean {
+        if (isWebApp) return false
+        val urls = source?.getStringArrayExtra(EXTRA_IMPORT_TAB_URLS)
+            ?.mapNotNull { it.trim().takeIf { u -> u.startsWith("http://", true) || u.startsWith("https://", true) } }
+            .orEmpty()
+        if (urls.isEmpty()) return false
+        val created = urls.map { url -> openNewTabInBackground(url) }
+        if (created.size > 1) {
+            tabManager.createGroup(
+                suggestGroupName(urls),
+                TabGroupColor.next(tabManager.groups.map { it.color }),
+                created.map { it.id }
+            )
+            onTabGroupsChanged()
+        }
+        saveTabs()
+        updateTabCount()
+        return true
     }
 
     private fun searchActionFrom(intent: Intent): String? =

@@ -31,6 +31,9 @@ import kotlinx.coroutines.launch
 import android.content.pm.PackageManager
 import com.jhaiian.clint.browser.MainActivity
 import com.jhaiian.clint.browser.network.NetworkSwitchMonitor
+import com.jhaiian.clint.tabs.TabLinksImportExport
+import com.jhaiian.clint.tabs.TabSessionManager
+import java.nio.charset.StandardCharsets
 import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
@@ -98,6 +101,57 @@ fun MiscPane(activity: SettingsActivity) {
         activity.startActivity(intent)
     }
 
+    val scope = rememberCoroutineScope()
+
+    val exportTabsLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/plain")
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    val urls = TabSessionManager.load(activity)
+                        .filter { it.shortcutId == null && it.url.startsWith("http") }
+                        .map { it.url }
+                    val text = TabLinksImportExport.formatExport(urls)
+                    activity.contentResolver.openOutputStream(uri, "wt")?.use { out ->
+                        out.write(text.toByteArray(StandardCharsets.UTF_8))
+                    } ?: error("no output stream")
+                    true
+                }.getOrDefault(false)
+            }
+            uiState.tabLinksMessage = activity.getString(
+                if (ok) R.string.misc_tabs_export_done else R.string.misc_tabs_export_failed
+            )
+        }
+    }
+
+    val importTabsLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val urls = withContext(Dispatchers.IO) {
+                runCatching {
+                    val text = activity.contentResolver.openInputStream(uri)?.use { input ->
+                        input.readBytes().toString(StandardCharsets.UTF_8)
+                    } ?: ""
+                    TabLinksImportExport.parseImport(text)
+                }.getOrDefault(emptyList())
+            }
+            if (urls.isEmpty()) {
+                uiState.tabLinksMessage = activity.getString(R.string.misc_tabs_import_none)
+                return@launch
+            }
+            val intent = Intent(activity, MainActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                putExtra(MainActivity.EXTRA_IMPORT_TAB_URLS, urls.toTypedArray())
+            }
+            activity.startActivity(intent)
+            uiState.tabLinksMessage = activity.getString(R.string.misc_tabs_import_done, urls.size)
+        }
+    }
+
     MiscScreen(
         state = uiState,
         onDefaultBrowserClick = { openDefaultBrowserPicker() },
@@ -111,6 +165,12 @@ fun MiscPane(activity: SettingsActivity) {
         onRerunSetupConfirm = {
             uiState.rerunSetupConfirmDialogOpen = false
             rerunSetup()
+        },
+        onExportTabsClick = {
+            exportTabsLauncher.launch("clint-tabs.txt")
+        },
+        onImportTabsClick = {
+            importTabsLauncher.launch(arrayOf("text/plain", "text/html", "*/*"))
         }
     )
 }
