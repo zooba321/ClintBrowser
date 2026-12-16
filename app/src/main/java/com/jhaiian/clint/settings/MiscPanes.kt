@@ -110,10 +110,10 @@ fun MiscPane(activity: SettingsActivity) {
         scope.launch {
             val ok = withContext(Dispatchers.IO) {
                 runCatching {
-                    val urls = TabSessionManager.load(activity)
+                    val tabs = TabSessionManager.load(activity)
                         .filter { it.shortcutId == null && it.url.startsWith("http") }
-                        .map { it.url }
-                    val text = TabLinksImportExport.formatExport(urls)
+                    val groups = TabSessionManager.loadGroups(activity)
+                    val text = TabLinksImportExport.formatExport(tabs, groups)
                     activity.contentResolver.openOutputStream(uri, "wt")?.use { out ->
                         out.write(text.toByteArray(StandardCharsets.UTF_8))
                     } ?: error("no output stream")
@@ -131,7 +131,7 @@ fun MiscPane(activity: SettingsActivity) {
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            val urls = withContext(Dispatchers.IO) {
+            val sections = withContext(Dispatchers.IO) {
                 runCatching {
                     val text = activity.contentResolver.openInputStream(uri)?.use { input ->
                         input.readBytes().toString(StandardCharsets.UTF_8)
@@ -139,16 +139,17 @@ fun MiscPane(activity: SettingsActivity) {
                     TabLinksImportExport.parseImport(text)
                 }.getOrDefault(emptyList())
             }
-            if (urls.isEmpty()) {
+            val total = sections.sumOf { it.tabs.size }
+            if (total == 0) {
                 uiState.tabLinksMessage = activity.getString(R.string.misc_tabs_import_none)
                 return@launch
             }
             val intent = Intent(activity, MainActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                putExtra(MainActivity.EXTRA_IMPORT_TAB_URLS, urls.toTypedArray())
+                putExtra(MainActivity.EXTRA_IMPORT_TAB_SECTIONS, TabLinksImportExport.encodeSections(sections))
             }
             activity.startActivity(intent)
-            uiState.tabLinksMessage = activity.getString(R.string.misc_tabs_import_done, urls.size)
+            uiState.tabLinksMessage = activity.getString(R.string.misc_tabs_import_done, total)
         }
     }
 

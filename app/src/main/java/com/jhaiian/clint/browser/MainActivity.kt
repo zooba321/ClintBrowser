@@ -128,6 +128,7 @@ open class MainActivity : ClintActivity(), OverlayHostActivity, SnackbarHostActi
         const val EXTRA_ENGINE_RESTART = "extra_engine_restart"
         const val EXTRA_ENGINE_RESTART_REQUEST = "extra_engine_restart_request"
         const val EXTRA_IMPORT_TAB_URLS = "extra_import_tab_urls"
+        const val EXTRA_IMPORT_TAB_SECTIONS = "extra_import_tab_sections"
     }
 
     internal open val webAppShortcutId: String? get() = null
@@ -463,11 +464,44 @@ open class MainActivity : ClintActivity(), OverlayHostActivity, SnackbarHostActi
     }
 
     /**
-     * Fork：設定裡匯入的分頁網址，在背景依序開成分頁（不切換焦點、留在原本的分頁）。
-     * 匯入時若超過 1 筆，順手建成一個新分頁群組，方便收拾。
+     * Fork：設定裡匯入的分頁，在背景依序開成分頁（不切換焦點、留在原本的分頁）。
+     * 依檔案分段還原：有群組名的段落建成新分頁群組；無群組段落維持無群組。
+     * 標題先寫入分頁，頁面載入後若有真實標題會被瀏覽器標題蓋掉。
      */
     private fun consumeImportTabsIntent(source: Intent?): Boolean {
         if (isWebApp) return false
+
+        // 新版分段格式（群組 + 標題）
+        val sections = com.jhaiian.clint.tabs.TabLinksImportExport.decodeSections(
+            source?.getStringExtra(EXTRA_IMPORT_TAB_SECTIONS)
+        )
+        if (sections.isNotEmpty()) {
+            var createdAny = false
+            for (section in sections) {
+                val created = section.tabs.mapNotNull { tab ->
+                    val url = tab.url.trim()
+                    if (!url.startsWith("http://", true) && !url.startsWith("https://", true)) return@mapNotNull null
+                    val browserTab = openNewTabInBackground(url)
+                    if (tab.title.isNotBlank()) browserTab.title = tab.title
+                    createdAny = true
+                    browserTab
+                }
+                if (section.groupName != null && created.size > 1) {
+                    tabManager.createGroup(
+                        section.groupName,
+                        TabGroupColor.next(tabManager.groups.map { it.color }),
+                        created.map { it.id }
+                    )
+                }
+            }
+            if (!createdAny) return false
+            onTabGroupsChanged()
+            saveTabs()
+            updateTabCount()
+            return true
+        }
+
+        // 舊版一行一條格式（相容 zhTW.2 之前的匯入資料）
         val urls = source?.getStringArrayExtra(EXTRA_IMPORT_TAB_URLS)
             ?.mapNotNull { it.trim().takeIf { u -> u.startsWith("http://", true) || u.startsWith("https://", true) } }
             .orEmpty()

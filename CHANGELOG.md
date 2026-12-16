@@ -4,6 +4,19 @@ All notable changes to Clint Browser are documented here.
 
 ---
 
+# v1.3.0-zhTW.3
+
+Fork 版本，在 zhTW.2 基礎上調整分頁匯入匯出格式。
+
+---
+
+## What's New
+
+- 分頁匯出改為群組分段格式：群組標題行、分頁標題與連結成對，匯入可還原群組與標題；舊的一行一條純文字與書籤 HTML 仍可匯入。
+- Fork 版本號改用 `v1.3.0-zhTW.3` 標示（versionCode 54），與官方版本分開。
+
+---
+
 # v1.3.0-zhTW.2
 
 Fork 版本，在 zhTW.1 基礎上新增分頁匯入匯出，並將繁體中文用詞全面改為台灣用法。

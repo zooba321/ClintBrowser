@@ -1819,7 +1819,7 @@
     <string name="misc_section_network">網路</string>
     <string name="misc_section_tabs">分頁（fork from zooba321）</string>
     <string name="misc_tabs_export_title">匯出分頁網址</string>
-    <string name="misc_tabs_export_summary">把目前開啟的分頁網址存成文字檔，一行一條</string>
+    <string name="misc_tabs_export_summary">把目前開啟的分頁依群組存成文字檔，帶分頁標題</string>
     <string name="misc_tabs_import_title">匯入分頁網址</string>
     <string name="misc_tabs_import_summary">從文字檔讀取網址，在背景開啟分頁；也接受書籤 HTML 檔</string>
     <string name="misc_tabs_import_done">已在背景開啟 %1$d 個分頁</string>

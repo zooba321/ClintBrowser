@@ -1881,7 +1881,7 @@
     <string name="misc_section_network">NETWORK</string>
     <string name="misc_section_tabs">TABS (fork from zooba321)</string>
     <string name="misc_tabs_export_title">Export tab URLs</string>
-    <string name="misc_tabs_export_summary">Save the currently open tab URLs to a text file, one per line</string>
+    <string name="misc_tabs_export_summary">Save open tabs to a text file, grouped with titles</string>
     <string name="misc_tabs_import_title">Import tab URLs</string>
     <string name="misc_tabs_import_summary">Open URLs from a text file in background tabs. Also accepts bookmarks HTML</string>
     <string name="misc_tabs_import_done">Opened %1$d tabs in the background</string>
